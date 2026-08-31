@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Concepción</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-1:#4a5a63;
+    --sky-2:#212a30;
+    --paper:#f3ead7;
+    --paper-2:#e9dcbd;
+    --ink:#241f1a;
+    --ink-soft:#5a5044;
+    --brick:#c1552e;
+    --brick-dark:#9c4023;
+    --pine:#3c5744;
+    --mist:rgba(255,255,255,.74);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{min-height:100svh;}
+  body{
+    max-width:480px;margin:0 auto;position:relative;
+    display:flex;flex-direction:column;min-height:100svh;
+    overflow-x:hidden;
+    font-family:'Work Sans',system-ui,-apple-system,sans-serif;
+    color:var(--mist);
+    background:
+      radial-gradient(ellipse 90% 55% at 20% 0%, rgba(255,255,255,.10), transparent 60%),
+      radial-gradient(ellipse 70% 45% at 90% 15%, rgba(255,255,255,.06), transparent 55%),
+      linear-gradient(165deg, var(--sky-1) 0%, var(--sky-2) 78%);
+    box-shadow:0 0 50px rgba(0,0,0,.55);
+  }
+  body::before{
+    content:"";
+    position:absolute;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      radial-gradient(2px 40px at 15% 20%, rgba(255,255,255,.10), transparent),
+      radial-gradient(1.5px 30px at 65% 5%, rgba(255,255,255,.08), transparent),
+      radial-gradient(2px 55px at 85% 30%, rgba(255,255,255,.07), transparent),
+      radial-gradient(1.5px 35px at 40% 45%, rgba(255,255,255,.06), transparent);
+    animation:drizzle 9s linear infinite;
+    opacity:.6;
+  }
+  @keyframes drizzle{
+    from{background-position:0 -10%, 0 -10%, 0 -10%, 0 -10%;}
+    to{background-position:0 120%, 0 120%, 0 120%, 0 120%;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    body::before{animation:none;}
+  }
+
+  /* ---------- TITLE ---------- */
+  .titlebar{
+    position:relative;z-index:1;
+    padding:40px 24px 14px;
+    text-align:center;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:5px 14px 5px 10px;
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:9999px;
+    margin-bottom:18px;
+    font-size:.68rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--mist);
+  }
+  .eyebrow svg{width:12px;height:12px;flex-shrink:0;color:var(--brick);}
+  .titlebar h1{
+    font-family:'Fraunces',serif;
+    font-weight:900;
+    font-style:italic;
+    font-size:3rem;
+    line-height:.95;
+    color:#fdfaf3;
+    letter-spacing:-.01em;
+  }
+  .titlebar .rule{
+    width:64px;height:2px;margin:16px auto 0;
+    background:linear-gradient(90deg,transparent,var(--brick),transparent);
+  }
+
+  /* ---------- STAGE / CARDS ---------- */
+  .stage-wrap{
+    position:relative;z-index:1;
+    flex:1;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:14px 0 30px;
+  }
+  .stage{
+    position:relative;width:100%;height:min(66vh,530px);
+    display:flex;align-items:center;justify-content:center;
+    perspective:1300px;
+    touch-action:pan-y;
+  }
+  .card{
+    position:absolute;
+    width:min(82vw,330px);height:min(63vh,468px);
+    border-radius:10px;overflow:visible;
+    background:var(--paper);
+    box-shadow:0 4px 0 rgba(0,0,0,.08), 0 24px 45px rgba(0,0,0,.45);
+    transition:all 700ms cubic-bezier(.25,1,.5,1);
+    cursor:pointer;
+    display:flex;flex-direction:column;
+  }
+  .card-photo{
+    position:relative;
+    width:100%;height:60%;
+    border-radius:10px 10px 0 0;
+    overflow:hidden;
+    background:#1c2226;
+    flex-shrink:0;
+  }
+  .card-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .card-map{position:absolute;inset:0;width:100%;height:100%;border:0;filter:sepia(.08) saturate(1.05) contrast(1.02);pointer-events:none;}
+  .card.active .card-map{pointer-events:auto;}
+
+  /* postage stamp badge */
+  .stamp{
+    position:absolute;top:10px;right:10px;
+    width:38px;height:38px;
+    background:var(--paper);
+    border-radius:4px;
+    display:flex;align-items:center;justify-content:center;
+    transform:rotate(6deg);
+    box-shadow:0 3px 8px rgba(0,0,0,.35);
+    background-image:radial-gradient(circle at 0 0, transparent 3px, var(--paper) 3.5px);
+    background-size:7px 7px;
+    background-position:-3.5px -3.5px;
+  }
+  .stamp svg{width:18px;height:18px;color:var(--brick-dark);}
+
+  /* perforated divider */
+  .card-divider{
+    position:relative;height:0;flex-shrink:0;
+    border-top:2px dashed rgba(36,31,26,.28);
+  }
+  .card-divider::before,.card-divider::after{
+    content:"";position:absolute;top:-6px;width:12px;height:12px;border-radius:50%;
+    background:var(--sky-2);
+  }
+  .card-divider::before{left:-1px;}
+  .card-divider::after{right:-1px;}
+
+  .card-caption{
+    flex:1;min-height:0;
+    padding:14px 16px 16px;
+    display:flex;flex-direction:column;
+    color:var(--ink);
+    text-align:left;
+  }
+  .card-tag{
+    font-family:'Caveat',cursive;
+    font-weight:700;
+    font-size:1.2rem;
+    color:var(--pine);
+    line-height:1;
+    transform:rotate(-2deg);
+    display:inline-block;
+    margin-bottom:2px;
+  }
+  .card-title{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:1.28rem;
+    line-height:1.12;
+    color:var(--ink);
+    margin-bottom:6px;
+  }
+  .card-desc{
+    font-size:.79rem;
+    line-height:1.42;
+    color:var(--ink-soft);
+    flex:1;
+  }
+  .card-map-link{
+    align-self:flex-start;
+    display:inline-flex;align-items:center;gap:7px;
+    margin-top:10px;padding:7px 8px 7px 7px;
+    border-radius:9999px;
+    border:1.5px dashed var(--brick);
+    color:var(--brick-dark);
+    font-family:'Work Sans',sans-serif;
+    font-size:.68rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+    text-decoration:none;
+  }
+  .card-map-link .ring{
+    width:20px;height:20px;border-radius:50%;
+    border:1.5px solid var(--brick);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .card-map-link svg{width:10px;height:10px;color:var(--brick-dark);}
+
+  .controls{
+    position:relative;z-index:1;
+    display:flex;align-items:center;justify-content:center;gap:22px;margin-top:22px;
+  }
+  .arrow-btn{
+    width:40px;height:40px;border-radius:50%;flex-shrink:0;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+    color:var(--mist);display:flex;align-items:center;justify-content:center;
+  }
+  .arrow-btn:active{background:rgba(193,85,46,.35);border-color:var(--brick);}
+  .dots{display:flex;align-items:center;gap:7px;}
+  .dot{height:6px;width:6px;border-radius:50%;background:rgba(255,255,255,.28);transition:all .3s ease;border:0;padding:0;}
+  .dot.active{width:20px;border-radius:9999px;background:var(--brick);}
+
+  footer{
+    position:relative;z-index:1;
+    text-align:center;padding:2px 24px 28px;color:rgba(255,255,255,.45);font-size:.66rem;letter-spacing:.03em;
+    line-height:1.6;
+  }
+  footer .accent{color:var(--brick);}
+  footer .names{color:rgba(255,255,255,.62);}
+  footer .logo{
+    width:46px;height:46px;object-fit:contain;
+    margin:0 auto 10px;display:block;
+    filter:drop-shadow(0 3px 8px rgba(0,0,0,.4));
+  }
+</style>
+</head>
+<body>
+
+  <div class="titlebar">
+    <div class="eyebrow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.5-7-11.5a7 7 0 1 1 14 0C19 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.2"/></svg>
+      Región del Biobío
+    </div>
+    <h1>Concepción</h1>
+    <div class="rule"></div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage"></div>
+
+    <div class="controls">
+      <button class="arrow-btn" id="prevBtn" aria-label="Anterior">
+        <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="dots" id="dots"></div>
+      <button class="arrow-btn" id="nextBtn" aria-label="Siguiente">
+        <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <footer>
+    <img class="logo" src="img/logo.png" alt="Logo Colegio Concepción Chiguayante">
+    <span class="names">Martina Leal · Agustina Navarro · Sebastián Carrasco · Emiliano Cifuentes</span><br>
+    <span class="names">8°B · Colegio Concepción Chiguayante</span>
+  </footer>
+
+<script>
+  // ------- ICONS per category -------
+  const icons = {
+    pin: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.5-7-11.5a7 7 0 1 1 14 0C19 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.2"/>',
+    book: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/>',
+    tower: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 22V12h6v10M4 22h16M6 12V6l6-4 6 4v6M10 8h.01M14 8h.01"/>',
+    flower: '<circle cx="12" cy="12" r="2.4"/><path stroke-linecap="round" d="M12 9.6c0-2.5-1.3-4.3-3-5.6 1.7 1.3 3 3.1 3 5.6zM12 9.6c0-2.5 1.3-4.3 3-5.6-1.7 1.3-3 3.1-3 5.6zM14.4 12c2.5 0 4.3 1.3 5.6 3-1.3-1.7-3.1-3-5.6-3zM14.4 12c2.5 0 4.3-1.3 5.6-3-1.3 1.7-3.1 3-5.6 3zM9.6 12c-2.5 0-4.3-1.3-5.6-3 1.3 1.7 3.1 3 5.6 3zM9.6 12c-2.5 0-4.3 1.3-5.6 3 1.3-1.7 3.1-3 5.6-3zM12 14.4c0 2.5 1.3 4.3 3 5.6-1.7-1.3-3-3.1-3-5.6zM12 14.4c0 2.5-1.3 4.3-3 5.6 1.7-1.3 3-3.1 3-5.6z"/>',
+    bed: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 18v2M21 18v2M3 13h18M7 9V6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v3"/>',
+    bridge: '<path stroke-linecap="round" stroke-linejoin="round" d="M2 20h20M4 20v-5M20 20v-5M4 15c2-3 14-3 16 0M8 20v-4M12 20v-4.5M16 20v-4"/>'
+  };
+
+  // ------- CARD DATA (edita textos e imágenes aquí) -------
+  const items = [
+    {
+      tag: "hoy la busco en el mapa",
+      title: "Ubicación geográfica",
+      desc: "Capital de la Región del Biobío, a orillas del río Biobío, en la zona centro-sur de Chile.",
+      icon: "pin",
+      map: true,
+      mapEmbed: "https://www.google.com/maps?q=Concepci%C3%B3n,+Chile&output=embed",
+      mapLink: "https://www.google.com/maps/place/Concepci%C3%B3n,+Regi%C3%B3n+del+Biob%C3%ADo"
+    },
+    {
+      tag: "fundada en 1550",
+      title: "Reseña histórica",
+      desc: "Una de las ciudades más antiguas de Chile, con un rol clave en la historia nacional.",
+      icon: "book",
+      img: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?w=800&auto=format&fit=crop&q=80"
+    },
+    {
+      tag: "el Foro y la Casa Central",
+      title: "Campus U. de Concepción",
+      desc: "Monumento Nacional; su icónico Foro y Casa Central son sello de la ciudad universitaria.",
+      icon: "tower",
+      img: "img/campus.jpg"
+    },
+    {
+      tag: "cerezos en flor",
+      title: "Plaza Perú",
+      desc: "Punto de encuentro en el corazón de la ciudad, rodeada de historia y naturaleza.",
+      icon: "flower",
+      img: "img/plaza-peru.jpg"
+    },
+    {
+      tag: "hospitalidad penquista",
+      title: "Hotel Diego de Almagro",
+      desc: "Uno de los hoteles emblemáticos de la ciudad, referente en el centro de Concepción.",
+      icon: "bed",
+      img: "img/hotel.jpg"
+    },
+    {
+      tag: "cruzando el Biobío",
+      title: "Puente Viejo",
+      desc: "De noche, sus luces se reflejan en el río y conectan Concepción con San Pedro de la Paz.",
+      icon: "bridge",
+      img: "img/rio.jpg"
+    }
+  ];
+
+  const stage = document.getElementById('stage');
+  const dotsWrap = document.getElementById('dots');
+  let current = 0;
+  const total = items.length;
+
+  items.forEach((it, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.index = i;
+    const media = it.map
+      ? `<iframe class="card-map" src="${it.mapEmbed}" loading="lazy" tabindex="-1"></iframe>`
+      : `<img src="${it.img}" alt="${it.title}">`;
+    const cta = it.map
+      ? `<a class="card-map-link" href="${it.mapLink}" target="_blank" rel="noopener"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H9M17 7v8"/></svg></span>Ver en Maps</a>`
+      : '';
+    card.innerHTML = `
+      <div class="card-photo">
+        ${media}
+        <div class="stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icons[it.icon]}</svg></div>
+      </div>
+      <div class="card-divider"></div>
+      <div class="card-caption">
+        <span class="card-tag">${it.tag}</span>
+        <h3 class="card-title">${it.title}</h3>
+        <p class="card-desc">${it.desc}</p>
+        ${cta}
+      </div>`;
+    card.addEventListener('click', () => { if (i !== current) goTo(i); });
+    stage.appendChild(card);
+  });
+
+  items.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.addEventListener('click', () => goTo(i));
+    dotsWrap.appendChild(d);
+  });
+
+  function render(){
+    const cards = stage.querySelectorAll('.card');
+    cards.forEach((card, i) => {
+      const offset = (i - current + total) % total;
+      card.classList.remove('active');
+      let t = 'translateX(0px) scale(.4) rotateY(0deg)', op = 0, z = 0;
+      if (offset === 0) { t='translateX(0px) scale(1) rotateY(0deg)'; op=1; z=30; card.classList.add('active'); }
+      else if (offset === 1) { t='translateX(195px) scale(.78) rotateY(-22deg)'; op=.5; z=20; }
+      else if (offset === total-1) { t='translateX(-195px) scale(.78) rotateY(22deg)'; op=.5; z=20; }
+      else if (offset === 2) { t='translateX(320px) scale(.6) rotateY(-32deg)'; op=.22; z=10; }
+      else if (offset === total-2) { t='translateX(-320px) scale(.6) rotateY(32deg)'; op=.22; z=10; }
+      card.style.transform = t;
+      card.style.opacity = op;
+      card.style.zIndex = z;
+    });
+    document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i===current));
+  }
+
+  function goTo(i){ current = ((i % total) + total) % total; render(); }
+  function next(){ goTo(current+1); }
+  function prev(){ goTo(current-1); }
+
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.getElementById('prevBtn').addEventListener('click', prev);
+
+  let startX = 0;
+  stage.addEventListener('touchstart', e => { startX = e.touches[0].clientX; clearInterval(autoplay); });
+  stage.addEventListener('touchend', e => {
+    const diff = e.changedTouches[0].clientX - startX;
+    if (Math.abs(diff) > 40) diff < 0 ? next() : prev();
+  });
+
+  let autoplay = setInterval(next, 4500);
+
+  render();
+</script>
+</body>
+</html>
